@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}教务录入{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>录入勘误</h2>
+  <p class="muted">至多 {{ max_types }} 种卷型，每种至多 {{ max_per }} 条。
+     同一卷型按题号、选项字母顺序念读；宣读时报此处登记的印刷位置。</p>
+  <form method="post" action="{{ url_for('admin_add') }}">
+    <label>卷型
+      <input name="paper_type" list="type-list" maxlength="8" required placeholder="如 A">
+    </label>
+    <datalist id="type-list">
+      {% for t in types %}<option value="{{ t }}">{% endfor %}
+    </datalist>
+    <label>题号 <input name="question_no" type="number" min="1" max="500" required></label>
+    <label>选项字母 <input name="option_letter" maxlength="1" required placeholder="A–Z" style="width:4em"></label>
+    <label>替换文字 <input name="replacement" maxlength="100" required style="width:22em"></label>
+    <button type="submit">录入</button>
+  </form>
+</div>
+
+{% for t, es in by_type.items() %}
+<div class="card">
+  <h3>{{ t }}卷（{{ es | length }} 条）</h3>
+  <table>
+    <tr><th>印刷位置</th><th>替换文字</th><th>状态</th><th></th></tr>
+    {% for e in es %}
+    <tr>
+      <td>{{ e.pos }}</td>
+      <td>{{ e.replacement }}</td>
+      <td>{{ "已念" if e.read else "未念" }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_delete', eid=e.id) }}"
+              onsubmit="return confirm('删除该条勘误？');">
+          <button type="submit" class="danger">删除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="muted">暂无勘误。</p></div>
+{% endfor %}
+
+<div class="card">
+  <h2>演示与维护</h2>
+  <form class="inline" method="post" action="{{ url_for('admin_seed') }}">
+    <button type="submit" class="secondary">载入演示数据</button>
+  </form>
+  <form class="inline" method="post" action="{{ url_for('reset_progress') }}">
+    <button type="submit" class="secondary">重置念读进度</button>
+  </form>
+  <form class="inline" method="post" action="{{ url_for('admin_clear') }}"
+        onsubmit="return confirm('清空全部勘误与进度？');">
+    <button type="submit" class="danger">清空全部勘误</button>
+  </form>
+</div>
+{% endblock %}

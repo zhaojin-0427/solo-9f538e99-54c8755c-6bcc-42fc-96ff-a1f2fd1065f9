@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}领读页{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>念读进度</h2>
+  {% if progress %}
+  <table>
+    <tr><th>卷型</th><th>已念 / 总数</th><th>状态</th></tr>
+    {% for t, p in progress.items() %}
+    <tr>
+      <td>{{ t }}卷</td>
+      <td>{{ p.done }} / {{ p.total }}</td>
+      <td>
+        {% if p.done == p.total %}<span class="badge done">已念完</span>
+        {% else %}<span class="badge todo">待念 {{ p.total - p.done }} 条</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    <tr><th>合计</th><th>{{ total_done }} / {{ total }}</th><th></th></tr>
+  </table>
+  {% else %}
+  <p class="muted">尚未录入勘误。</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>排稿方式</h2>
+  <form method="post" action="{{ url_for('set_mode') }}">
+    <label><input type="radio" name="mode" value="minimal" {{ "checked" if mode == "minimal" }}>
+      最少口播条数（相同替换文字合念）</label>
+    <label><input type="radio" name="mode" value="sequential" {{ "checked" if mode == "sequential" }}>
+      逐卷型念完</label>
+    {% if unread_types %}
+    <select name="first_type">
+      {% for t in unread_types %}
+      <option value="{{ t }}" {{ "selected" if t == first_type }}>先念 {{ t }} 卷</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <button type="submit">按此排稿</button>
+    <div class="muted">换排后从各卷型未念处续排，已念进度保留。</div>
+  </form>
+</div>
+
+{% if segments %}
+  {% for s in segments %}
+  <div class="card seg">
+    <div class="spoken">口播 {{ s.no }}：{{ s.spoken }}</div>
+    <ul>
+      {% for p in s.parts %}<li>{{ p.type }}卷：{{ p.positions }}</li>{% endfor %}
+    </ul>
+    <div>替换文字：<strong>{{ s.replacement }}</strong></div>
+    <form method="post" action="{{ url_for('confirm') }}">
+      {% for i in s.entry_ids %}<input type="hidden" name="entry_ids" value="{{ i }}">{% endfor %}
+      <button type="submit">确认已念</button>
+    </form>
+  </div>
+  {% endfor %}
+{% elif total > 0 %}
+  <div class="card"><p>全部勘误已念完 ✅</p></div>
+{% else %}
+  <div class="card"><p>请先到「<a href="{{ url_for('admin') }}">教务录入</a>」录入勘误，或载入演示数据。</p></div>
+{% endif %}
+
+{% if total > 0 %}
+<div class="card">
+  <form method="post" action="{{ url_for('reset_progress') }}"
+        onsubmit="return confirm('确定清零全部念读进度？');">
+    <button type="submit" class="secondary">重置念读进度</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

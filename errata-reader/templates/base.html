@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}勘误领读{% endblock %}</title>
+<style>
+  body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #f5f6f8; color: #222; }
+  header { background: #1f3a5f; padding: .7rem 1.2rem; display: flex;
+           gap: 1.2rem; align-items: baseline; }
+  header .brand { font-weight: 700; color: #fff; }
+  header a { color: #cfe0ff; text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+  main { max-width: 880px; margin: 1.2rem auto; padding: 0 1rem; }
+  .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px;
+          padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  .flash { padding: .6rem .9rem; border-radius: 8px; margin-bottom: .8rem;
+           background: #e8f4e5; border: 1px solid #bfe0b8; }
+  .flash.error { background: #fdecec; border-color: #f3c2c2; }
+  table { border-collapse: collapse; margin: .4rem 0; }
+  th, td { border: 1px solid #dfe3e8; padding: .35rem .7rem; text-align: left; }
+  button { cursor: pointer; border: 1px solid #1f3a5f; background: #1f3a5f;
+           color: #fff; border-radius: 6px; padding: .35rem .9rem; }
+  button.secondary { background: #fff; color: #1f3a5f; }
+  button.danger { background: #b3261e; border-color: #b3261e; }
+  .seg { border-left: 4px solid #1f3a5f; }
+  .spoken { font-size: 1.1rem; font-weight: 600; }
+  .muted { color: #667; font-size: .9rem; }
+  .badge { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .8rem; }
+  .badge.done { background: #e8f4e5; }
+  .badge.todo { background: #fff3cd; }
+  form.inline { display: inline; }
+  label { margin-right: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">勘误领读</span>
+  <a href="{{ url_for('script') }}">领读页</a>
+  <a href="{{ url_for('admin') }}">教务录入</a>
+</header>
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
